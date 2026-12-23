@@ -1,0 +1,114 @@
+[
+ {
+  "id": "a0",
+  "d": "Yosh qiz yo‘qolgan oyni qaytarish uchun yulduzlar shahriga yo‘l oladi.",
+  "e": 24,
+  "g": [
+   "Fantastika",
+   "Sarguzasht"
+  ],
+  "h": 260,
+  "n": "Oy qo‘riqchisi",
+  "r": 9.1,
+  "w": 1,
+  "y": 2025
+ },
+ {
+  "id": "a1",
+  "d": "Cho‘l bo‘ylab uchuvchi kemalar poygasi va eski adovat.",
+  "e": 12,
+  "g": [
+   "Jang",
+   "Sarguzasht"
+  ],
+  "h": 20,
+  "n": "Temir shamol",
+  "r": 8.7,
+  "w": 2,
+  "y": 2024
+ },
+ {
+  "id": "a2",
+  "d": "Bahorgi to‘garak a’zolari festivalni saqlab qolishga urinadi.",
+  "e": 13,
+  "g": [
+   "Romantika",
+   "Komediya"
+  ],
+  "h": 330,
+  "n": "Sakura maktabi",
+  "r": 8.2,
+  "w": 3,
+  "y": 2023
+ },
+ {
+  "id": "a3",
+  "d": "Kelajak shahrida so‘nggi qilichboz xotirasini izlaydi.",
+  "e": 10,
+  "g": [
+   "Jang",
+   "Fantastika"
+  ],
+  "h": 190,
+  "n": "Neon samuray",
+  "r": 8.9,
+  "w": 4,
+  "y": 2026
+ },
+ {
+  "id": "a4",
+  "d": "Ruhlar mehmon bo‘ladigan kichik choyxonadagi iliq hikoyalar.",
+  "e": 12,
+  "g": [
+   "Komediya",
+   "Kundalik"
+  ],
+  "h": 130,
+  "n": "Tog‘ choyxonasi",
+  "r": 8.4,
+  "w": 5,
+  "y": 2022
+ },
+ {
+  "id": "a5",
+  "d": "G‘avvoslar dengiz tubidagi qadimiy shaharni topadi.",
+  "e": 16,
+  "g": [
+   "Sarguzasht",
+   "Fantastika"
+  ],
+  "h": 215,
+  "n": "Chuqurlik sirlari",
+  "r": 8,
+  "w": 6,
+  "y": 2025
+ },
+ {
+  "id": "a6",
+  "d": "Kuchsiz voleybol jamoasi birinchi kubogiga intiladi.",
+  "e": 25,
+  "g": [
+   "Sport",
+   "Komediya"
+  ],
+  "h": 40,
+  "n": "So‘nggi zarba",
+  "r": 7.9,
+  "w": 7,
+  "y": 2024
+ },
+ {
+  "id": "a7",
+  "d": "Pochtachi yigit egasiz xatlarni manziliga yetkazadi.",
+  "e": 8,
+  "g": [
+   "Romantika",
+   "Kundalik"
+  ],
+  "h": 285,
+  "n": "Yomg‘ir maktubi",
+  "r": 8.6,
+  "w": 3,
+  "y": 2026
+ }
+]
