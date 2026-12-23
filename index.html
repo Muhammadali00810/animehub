@@ -81,7 +81,7 @@ header{position:sticky;top:0;z-index:5;background:#08070fe6;backdrop-filter:blur
 <p id="lmsg" role="status"></p>
 </div>
 <main class="wrap adm" id="admin" hidden>
-<button id="admBack">← Saytga qaytish</button>
+<button id="admBack">← Saytga qaytish</button> <button id="logout">Chiqish</button>
 <h2 id="formT" style="margin-top:14px">Yangi anime qo‘shish</h2>
 <form id="form">
 <label class="full">Nomi<input id="fn" required maxlength="80"></label>
@@ -233,7 +233,7 @@ function rows(){
  $("rows").innerHTML=A.map(a=>`<div class="row" data-id="${esc(a.id)}"><span>${esc(a.n)}</span><button data-a="e">Tahrirlash</button><button data-a="d" class="${armed===a.id?"on":""}">${armed===a.id?"Aniqmi?":"O‘chirish"}</button></div>`).join("");
 }
 function reset(){edit=null;$("form").reset();$("rmL").hidden=true;$("formT").textContent="Yangi anime qo‘shish"}
-$("admBtn").onclick=()=>{$("home").hidden=$("detail").hidden=true;$("admin").hidden=false;rows();scrollTo(0,0)};
+$("admBtn").onclick=()=>{if(!db){location.hash="#admin";if($("login").hidden)dispatchEvent(new HashChangeEvent("hashchange"));return}$("home").hidden=$("detail").hidden=true;$("admin").hidden=false;rows();scrollTo(0,0)};
 $("admBack").onclick=home;
 $("cancel").onclick=()=>{reset();$("msg").textContent=""};
 $("rows").onclick=async e=>{
@@ -290,7 +290,7 @@ $("vform").onsubmit=async e=>{
 };
 const clean=(id,x)=>({id,n:String(x.n||""),g:Array.isArray(x.g)?x.g.map(String):[],y:+x.y||0,r:+x.r||0,e:Math.min(2000,Math.max(1,Math.floor(+x.e)||1)),w:+x.w||0,v:Object.fromEntries(Object.entries(x.v||{}).filter(([k,i])=>/^[\w-]+\.[a-z0-9]+$/.test(i))),h:+x.h||0,d:String(x.d||""),img:/^[\w-]+\.[a-z0-9]+$/.test(x.img||"")?x.img:""});
 render();
-// GitHub saqlash: token faqat shu brauzer oynasida (sessionStorage) turadi
+// GitHub saqlash: token shu brauzerda (localStorage) eslab qolinadi, "Chiqish" o‘chiradi
 let gh=null,queue=Promise.resolve();
 const api=async(path,opt={})=>{
  const r=await fetch(`https://api.github.com/repos/${gh.repo}${path}`,{cache:"no-store",...opt,headers:{Authorization:"Bearer "+gh.tok,Accept:"application/vnd.github+json"}});
@@ -329,7 +329,7 @@ async function load(){
 }
 async function login(repo,tok){
  gh={repo,tok};await load();
- db=ghDb;assets=ghAssets;sessionStorage.setItem("gh",JSON.stringify(gh));
+ db=ghDb;assets=ghAssets;try{localStorage.setItem("gh",JSON.stringify(gh))}catch(e){}
  $("login").hidden=true;$("admBtn").hidden=false;render();
 }
 function route(){
@@ -337,6 +337,7 @@ function route(){
  if(db){$("login").hidden=true;$("admBtn").click()}
  else{$("home").hidden=$("detail").hidden=$("admin").hidden=true;$("login").hidden=false}
 }
+$("logout").onclick=()=>{try{localStorage.removeItem("gh")}catch(e){}location.href=location.pathname};
 $("lform").onsubmit=async e=>{
  e.preventDefault();$("lmsg").textContent="Tekshirilmoqda...";
  try{await login($("lrepo").value.trim(),$("ltok").value.trim());$("lmsg").textContent="";$("ltok").value="";route()}
@@ -344,7 +345,7 @@ $("lform").onsubmit=async e=>{
 };
 (async()=>{
  try{const r=await fetch("anime.json",{cache:"no-store"});if(r.ok){A=(await r.json()).map(x=>clean(x.id,x));render()}}catch(e){}
- try{const s=JSON.parse(sessionStorage.getItem("gh"));if(s)await login(s.repo,s.tok)}catch(e){sessionStorage.removeItem("gh")}
+ try{const s=JSON.parse(localStorage.getItem("gh"));if(s){$("admBtn").hidden=false;await login(s.repo,s.tok)}}catch(e){gh=null;if(/40[13]/.test(e.message)){localStorage.removeItem("gh");$("admBtn").hidden=true}}
  addEventListener("hashchange",route);if(location.hash==="#admin")route();
 })();
 </script>
