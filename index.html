@@ -38,7 +38,7 @@ header{position:sticky;top:0;z-index:5;background:#08070fe6;backdrop-filter:blur
 .navb button{border:0;background:none;font-size:13px}
 .next{margin-top:10px;width:100%}
 </style>
-<header class="wrap"><div class="logo">Anime<b>Hub</b> UZ</div><span style="display:flex;gap:8px"><button id="admBtn" hidden>Admin</button><button id="favBtn" aria-pressed="false">♥ Sevimlilar (<span id="favN">0</span>)</button></span></header>
+<header class="wrap"><div class="logo">Anime<b>Hub</b> UZ</div><span style="display:flex;gap:8px"><button id="admBtn">Admin</button><button id="favBtn" aria-pressed="false">♥ Sevimlilar (<span id="favN">0</span>)</button></span></header>
 
 <style>.hero{border-radius:20px;padding:44px 24px 26px;min-height:250px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:8px}.hero h1{font-size:clamp(28px,6vw,48px);line-height:1.1}.hero p{max-width:460px}</style>
 <div id="home">
@@ -345,7 +345,7 @@ $("lform").onsubmit=async e=>{
 };
 (async()=>{
  try{const r=await fetch("anime.json",{cache:"no-store"});if(r.ok){A=(await r.json()).map(x=>clean(x.id,x));render()}}catch(e){}
- try{const s=JSON.parse(localStorage.getItem("gh"));if(s){$("admBtn").hidden=false;await login(s.repo,s.tok)}}catch(e){gh=null;if(/40[13]/.test(e.message)){localStorage.removeItem("gh");$("admBtn").hidden=true}}
+ try{const s=JSON.parse(localStorage.getItem("gh"));if(s){$("admBtn").hidden=false;await login(s.repo,s.tok)}}catch(e){gh=null;if(/40[13]/.test(e.message)){localStorage.removeItem("gh")}}
  addEventListener("hashchange",route);if(location.hash==="#admin")route();
 })();
 </script>
