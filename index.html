@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AnimeHub UZ</title>
+<title>AnimeUz.Pro — o‘zbekcha animelar</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#08070f;--card:#15131f;--line:#29263b;--text:#f5f3ff;--mut:#a5a0bd;--acc:#ff3d71;--acc2:#8b5cf6}
@@ -38,11 +39,13 @@ header{position:sticky;top:0;z-index:5;background:#08070fe6;backdrop-filter:blur
 .navb button{border:0;background:none;font-size:13px}
 .next{margin-top:10px;width:100%}
 </style>
-<header class="wrap"><div class="logo">Anime<b>Hub</b> UZ</div><span style="display:flex;gap:8px"><button id="admBtn">Admin</button><button id="favBtn" aria-pressed="false">♥ Sevimlilar (<span id="favN">0</span>)</button></span></header>
+<header><div class="hin wrap"><div class="brand"><span class="mark"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/></svg></span><div><div class="logo">AnimeUz<b>.Pro</b></div><small>O‘ZBEKCHA ANIMELAR</small></div></div>
+<input id="q" type="search" placeholder="Anime nomi yoki studiya bo‘yicha qidiring..." aria-label="Qidirish">
+<button id="favBtn" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg> Saqlanganlar <span id="favN">0</span></button><button id="admBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg> Anime qo‘shish (Admin)</button></div></header>
 
 <style>.hero{border-radius:20px;padding:44px 24px 26px;min-height:250px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:8px}.hero h1{font-size:clamp(28px,6vw,48px);line-height:1.1}.hero p{max-width:460px}</style>
 <div id="home">
-<section class="wrap"><div class="hero" id="hero"><small>Haftaning tanlovi · namunaviy nomlar</small><h1 id="heroT"></h1><p id="heroD"></p><div class="acts"><button class="primary" id="heroB">▶ Tomosha qilish</button><button id="rand"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8.5 8.5h.01M15.5 15.5h.01M12 12h.01"/></svg> Tasodifiy</button></div></div></section>
+<section class="wrap"><div class="hero" id="hero"><small><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 5 6 6 6 11a6 6 0 01-12 0c0-3 2-4 3-6 1 2 2 2 2 2s0-4 1-7z"/></svg> Haftaning eng ommabop animesi</small><h1 id="heroT"></h1><p id="heroD"></p><div class="acts"><button class="primary" id="heroB">▶ Tomosha qilish</button><button id="allBtn">Barcha animelar</button></div></div></section>
 
 <style>.sec{margin-top:22px}.sec h3{margin-bottom:8px}.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.strip button{white-space:nowrap}.dots{display:flex;gap:6px;justify-content:center;margin-top:8px}.dots button{width:28px;height:8px;padding:0}video{width:100%;height:100%;border-radius:14px}.player{overflow:hidden}</style>
 <div class="wrap dots" id="dots"></div>
@@ -52,8 +55,7 @@ header{position:sticky;top:0;z-index:5;background:#08070fe6;backdrop-filter:blur
 <section class="wrap sec"><h3>Chiqish jadvali</h3><div class="strip" id="days"></div><div class="strip" id="sched"></div></section>
 <style>.tools{display:flex;gap:8px;margin-top:20px}.tools input,.tools select{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-width:0}.tools input{flex:1}.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0}.chips button{white-space:nowrap}</style>
 <section class="wrap">
-<div class="tools"><input id="q" type="search" placeholder="Anime qidirish..." aria-label="Qidirish"><select id="sort" aria-label="Saralash"><option value="r">Reyting</option><option value="y">Yangi</option><option value="a">A–Z</option></select></div>
-<div class="chips" id="chips"></div>
+<div class="cat" id="cat"><div><h2>Anime Katalogi</h2><p>O‘zbek tilidagi eng sara va yangi animelar to‘plami</p></div><div class="chips" id="chips"></div><select id="sort" hidden><option value="r">Reyting</option></select></div>
 </section>
 
 <style>.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding-bottom:32px}.card{cursor:pointer;background:none;border:0;border-radius:0;padding:0;text-align:left}.poster{aspect-ratio:2/3;border-radius:14px;display:flex;align-items:flex-end;padding:12px;font-weight:800;font-size:19px;line-height:1.15}.card small{color:var(--mut);display:block}.card:hover .poster{outline:2px solid var(--acc)}</style>
@@ -82,9 +84,14 @@ header{position:sticky;top:0;z-index:5;background:#08070fe6;backdrop-filter:blur
 </div>
 <main class="wrap adm" id="admin" hidden>
 <button id="admBack">← Saytga qaytish</button> <button id="logout">Chiqish</button>
-<h2 id="formT" style="margin-top:14px">Yangi anime qo‘shish</h2>
+<h2 id="formT" style="margin-top:14px">Yangi Anime Qo‘shish</h2>
+<p class="sub">Admin panel orqali katalogni boyiting</p>
+<div class="okbar">✓ Admin sifatida kirdingiz</div>
 <form id="form">
-<label class="full">Nomi<input id="fn" required maxlength="80"></label>
+<label class="full">Muqova rasmi (qurilmadan tanlang)<span class="up"><img id="fp" alt="" hidden><input id="fi" type="file" accept="image/jpeg,image/png,image/webp"></span></label>
+<label class="full">Anime nomi (o‘zbekcha)<input id="fn" required maxlength="80" placeholder="Masalan: Sehrli Jang"></label>
+<label class="full">Asl nomi<input id="fo" maxlength="80" placeholder="Masalan: Jujutsu Kaisen"></label>
+<label class="full">Studiya<input id="fs" maxlength="60" placeholder="Masalan: MAPPA"></label>
 <label class="full">Janrlar (vergul bilan)<input id="fg" required maxlength="100"></label>
 <label>Yil<input id="fy" type="number" min="1950" max="2100" required></label>
 <label>Reyting (0–10)<input id="fr" type="number" min="0" max="10" step="0.1" required></label>
@@ -92,7 +99,6 @@ header{position:sticky;top:0;z-index:5;background:#08070fe6;backdrop-filter:blur
 <label>Muqova rangi (0–360)<input id="fh" type="number" min="0" max="360" value="260" required></label>
 <label class="full">Chiqish kuni<select id="fw" style="font:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px"><option value="0">Jadvalda yo‘q</option><option value="1">Dushanba</option><option value="2">Seshanba</option><option value="3">Chorshanba</option><option value="4">Payshanba</option><option value="5">Juma</option><option value="6">Shanba</option><option value="7">Yakshanba</option></select></label>
 <label class="full">Tavsif<textarea id="fd" rows="3" maxlength="600" required></textarea></label>
-<label class="full">Muqova rasmi (ixtiyoriy, tik rasm yaxshi)<input id="fi" type="file" accept="image/jpeg,image/png,image/webp"></label>
 <label class="full" id="rmL" hidden><span><input id="rm" type="checkbox" style="width:auto"> Hozirgi rasmni olib tashlash</span></label>
 <button class="primary" id="save">Saqlash</button><button type="button" id="cancel">Tozalash</button>
 </form>
@@ -113,7 +119,7 @@ header{position:sticky;top:0;z-index:5;background:#08070fe6;backdrop-filter:blur
 <nav class="navb"><button id="nHome"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Asosiy</button><button id="nFind"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4"/></svg>Qidiruv</button><button id="nSched"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>Jadval</button></nav>
 
 <style>footer{border-top:1px solid var(--line);color:var(--mut);padding-top:18px;padding-bottom:30px;font-size:13px}</style>
-<footer class="wrap">© 2026 AnimeHub UZ · Namunaviy sayt: anime nomlari va tavsiflari o‘ylab topilgan.</footer>
+<footer class="wrap">© 2026 AnimeUz.Pro · O‘zbekcha animelar</footer>
 
 <style>
 :root{--bg:#07070b;--card:#ffffff0d;--line:#ffffff17;--acc:#7c5cff;--acc2:#22d3ee}
@@ -139,6 +145,37 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc2);outline-o
 .player{border-radius:20px}
 .strip,.rail,.chips{scrollbar-width:none}
 </style>
+<style>
+:root{--bg:#0f1015;--card:#181a23;--line:#272a36;--acc:#155dfc;--acc2:#4f39f6;--text:#f5f6fa;--mut:#99a1b3}
+body{background:var(--bg);font-family:"Plus Jakarta Sans",Manrope,system-ui,sans-serif;padding-bottom:0}
+h1,h2,h3,.logo,.cbody strong{font-family:Outfit,Manrope,sans-serif;letter-spacing:-.01em}
+.wrap{max-width:1180px}.navb,.dots{display:none}
+.sec:has(#top10),.sec:has(#fresh),.sec:has(#sched){display:none}
+button{border-radius:12px}
+header{background:#171923f2;border-bottom:1px solid var(--line);padding:0;position:sticky;top:0;z-index:5;display:block}
+.hin{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
+.brand{display:flex;gap:12px;align-items:center;margin-right:auto}.mark{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2));font-size:20px}
+.logo{font-size:22px;font-weight:800;line-height:1.1}.logo b{color:#2b7fff}.brand small{font-size:10px;font-weight:700;color:var(--mut);letter-spacing:.06em}
+#q{flex:1;max-width:460px;min-width:220px;margin-right:auto;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font:inherit;color:var(--text)}
+#favN{background:var(--acc);color:#fff;border-radius:99px;padding:0 8px;margin-left:4px;font-size:12px}
+#admBtn,.primary{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border-color:transparent}
+#hero{margin-top:28px;min-height:440px;justify-content:center;padding:44px clamp(20px,5vw,60px);border-radius:28px;box-shadow:none;gap:18px}
+#hero h1{font-size:clamp(34px,7vw,64px)}#hero p{color:#aab2c5;font-size:17px;max-width:560px}
+#hero small{color:#51a2ff;background:#155dfc1f;border:1px solid #155dfc55;font-weight:700}
+#hero .acts button{padding:14px 26px;border-radius:16px}#heroB{background:var(--acc)}#allBtn{background:var(--bg)}
+.cat{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:44px 0 26px}.cat h2{font-size:32px}.cat p{color:var(--mut)}.cat .chips{max-width:100%;padding:0}
+.chips button,.chips button.on{padding:10px 18px;border-radius:14px}.chips button.on,#days button.on,.eps button.on{background:var(--acc);color:#fff}
+.grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:26px}
+.grid .card,.rail .card{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-width:0}
+.card .poster{aspect-ratio:3/4;border:0;border-radius:0;box-shadow:none;position:relative}.card:hover{border-color:var(--acc)}.card:hover .poster{transform:none;outline:0}
+.bdg{position:absolute;top:14px;padding:4px 11px;border-radius:99px;font:700 13px Manrope,sans-serif}.bdg.l{left:14px;background:#0f1015cc;color:#fdc700}.bdg.r{right:14px;background:var(--acc);color:#fff}
+.tag{font:700 12px Manrope,sans-serif;background:#0f1a33d9;color:#51a2ff;padding:4px 10px;border-radius:8px}
+.cbody{padding:18px 20px}.cbody strong{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cbody small{color:var(--mut);font-weight:400}
+.cfoot{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);margin-top:14px;padding-top:14px;font-size:13px;color:var(--mut)}.cfoot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cfoot em{font-style:normal;font-weight:700;color:#51a2ff;white-space:nowrap}
+@media (max-width:600px){#q{order:3;flex-basis:100%;max-width:none}.hin button{font-size:13px;padding:8px 12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cbody{padding:12px}.bdg{font-size:11px;top:8px}.bdg.l{left:8px}.bdg.r{right:8px}.cfoot span{display:none}header{position:static}}
+.adm{max-width:640px}.adm .sub{color:var(--mut)}.okbar{margin-top:14px;background:#00bc7d1a;border:1px solid #00bc7d44;color:#00d492;border-radius:14px;padding:11px 16px;font-weight:700}
+.up{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:18px;padding:16px}.up img{width:80px;height:100px;object-fit:cover;border-radius:12px}.up input{min-width:0}
+</style>
 <script>
 let A=[
 ["Oy qo‘riqchisi","Fantastika,Sarguzasht",2025,9.1,24,"Yosh qiz yo‘qolgan oyni qaytarish uchun yulduzlar shahriga yo‘l oladi.",260],
@@ -157,15 +194,15 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const bg=h=>`linear-gradient(transparent 45%,#05040acc),radial-gradient(circle at 75% 20%,hsl(${h+60} 95% 75%) 0,hsl(${h+60} 95% 60% / .35) 18%,transparent 42%),radial-gradient(ellipse at 15% 75%,hsl(${h-40} 90% 55% / .8),transparent 55%),conic-gradient(from ${h}deg at 60% 55%,hsl(${h} 70% 30%),hsl(${h+50} 75% 14%),hsl(${h-30} 80% 38%),hsl(${h} 70% 30%))`;
 let fav=[];try{fav=JSON.parse(localStorage.getItem("fav"))||[]}catch(e){}
 let genre="Barchasi",onlyFav=false,cur=null,lastY=0;
-const card=a=>`<button class="card" data-id="${esc(a.id)}"><div class="poster" style="background:${esc(cover(a))}">${esc(a.n)}</div><small>★ ${a.r} · ${a.y} · ${a.e} qism</small></button>`;
+const card=a=>`<button class="card" data-id="${esc(a.id)}"><div class="poster" style="background:${esc(cover(a))}"><span class="bdg l">★ ${a.r}</span><span class="bdg r">${a.e} qism</span><span class="tag">${esc(a.g[0]||"")}</span></div><div class="cbody"><strong>${esc(a.n)}</strong><small>${a.o?esc(a.o)+" • ":""}${a.y}</small><div class="cfoot"><span>${esc(a.s)}</span><em>▶ Ko‘rish</em></div></div></button>`;
 function list(){
  const q=$("q").value.trim().toLowerCase().replace(/['’`ʻ]/g,"‘"),s=$("sort").value;
- const L=A.filter(a=>(genre==="Barchasi"||a.g.includes(genre))&&(!onlyFav||fav.includes(a.id))&&a.n.toLowerCase().includes(q))
+ const L=A.filter(a=>(genre==="Barchasi"||a.g.includes(genre))&&(!onlyFav||fav.includes(a.id))&&[a.n,a.o,a.s].join(" ").toLowerCase().replace(/['’`ʻ]/g,"‘").includes(q))
   .sort((a,b)=>s==="a"?a.n.localeCompare(b.n):s==="y"?b.y-a.y:b.r-a.r);
  $("grid").innerHTML=L.map(a=>card(a)).join("");
  $("empty").hidden=L.length>0;$("favN").textContent=A.filter(a=>fav.includes(a.id)).length;
 }
-function favLabel(){$("dF").textContent=fav.includes(cur.id)?"♥ Sevimlilarda":"♡ Sevimlilarga qo‘shish"}
+function favLabel(){$("dF").textContent=fav.includes(cur.id)?"✓ Saqlangan":"Saqlab qo‘yish"}
 function open(id){
  cur=A.find(a=>a.id===id);if(!cur)return;if($("detail").hidden)lastY=scrollY;
  $("home").hidden=true;$("detail").hidden=false;
@@ -197,11 +234,12 @@ function chips(){
  $("chips").innerHTML=G.map(g=>`<button class="${g===genre?"on":""}">${esc(g)}</button>`).join("");
 }
 $("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;genre=b.textContent;[...$("chips").children].forEach(x=>x.classList.toggle("on",x===b));list()};
-$("q").oninput=$("sort").onchange=list;
+$("q").oninput=()=>{if($("home").hidden)home();list()};
 $("top10").onclick=$("fresh").onclick=$("like").onclick=$("grid").onclick=e=>{const c=e.target.closest(".card");if(c)open(c.dataset.id)};
 $("eps").onclick=e=>{const b=e.target.closest("button");if(b)ep(+b.dataset.ep)};
 $("back").onclick=home;
-$("rand").onclick=()=>{if(A.length)open(A[Math.floor(Math.random()*A.length)].id)};
+$("allBtn").onclick=()=>$("cat").scrollIntoView({behavior:"smooth"});
+$("fi").onchange=()=>{const f=$("fi").files[0];if(f){$("fp").src=URL.createObjectURL(f);$("fp").hidden=false}};
 $("nHome").onclick=()=>{home();scrollTo(0,0)};
 $("nFind").onclick=()=>{home();$("q").scrollIntoView({block:"center"});$("q").focus()};
 $("nSched").onclick=()=>{home();$("days").scrollIntoView({block:"center"})};
@@ -210,7 +248,7 @@ $("dF").onclick=()=>{fav=fav.includes(cur.id)?fav.filter(i=>i!==cur.id):[...fav,
 let slide=0,day=(new Date().getDay()+6)%7+1;
 function hero(){
  const T=[...A].sort((a,b)=>b.r-a.r).slice(0,4),t=T[slide%T.length];$("hero").hidden=!t;$("dots").innerHTML=T.map((x,i)=>`<button aria-label="${i+1}-slayd" class="${x===t?"on":""}" data-i="${i}"></button>`).join("");if(!t)return;
- $("hero").style.background=t.img?`linear-gradient(#0003,#000d),url("media/${t.img}") center/cover`:bg(t.h);$("heroT").textContent=t.n;$("heroD").textContent=t.d;$("heroB").onclick=()=>open(t.id);
+ $("hero").style.background=t.img?`linear-gradient(90deg,#0f1015f2 25%,#0f101566),url("media/${t.img}") center/cover`:bg(t.h);$("heroT").textContent=t.n;$("heroD").textContent=t.d;$("heroB").onclick=()=>open(t.id);
 }
 $("dots").onclick=e=>{const b=e.target.closest("button");if(b){slide=+b.dataset.i;hero()}};
 if(!matchMedia("(prefers-reduced-motion:reduce)").matches)setInterval(()=>{if(!$("home").hidden){slide++;hero()}},6000);
@@ -234,14 +272,14 @@ function rows(){
  const sel=$("va").value;$("va").innerHTML=A.map(a=>`<option value="${esc(a.id)}">${esc(a.n)}</option>`).join("");if(A.some(a=>a.id===sel))$("va").value=sel;
  $("rows").innerHTML=A.map(a=>`<div class="row" data-id="${esc(a.id)}"><span>${esc(a.n)}</span><button data-a="e">Tahrirlash</button><button data-a="d" class="${armed===a.id?"on":""}">${armed===a.id?"Aniqmi?":"O‘chirish"}</button></div>`).join("");
 }
-function reset(){edit=null;$("form").reset();$("rmL").hidden=true;$("formT").textContent="Yangi anime qo‘shish"}
+function reset(){edit=null;$("form").reset();$("rmL").hidden=true;$("fp").hidden=true;$("formT").textContent="Yangi anime qo‘shish"}
 $("admBtn").onclick=()=>{if(!db){location.hash="#admin";if($("login").hidden)dispatchEvent(new HashChangeEvent("hashchange"));return}$("home").hidden=$("detail").hidden=true;$("admin").hidden=false;rows();scrollTo(0,0)};
 $("admBack").onclick=home;
 $("cancel").onclick=()=>{reset();$("msg").textContent=""};
 $("rows").onclick=async e=>{
  const b=e.target.closest("button");if(!b)return;
  const a=A.find(x=>x.id===b.closest(".row").dataset.id);if(!a)return;
- if(b.dataset.a==="e"){edit=a.id;armed=null;$("formT").textContent="Tahrirlash: "+a.n;for(const k of ["n","y","r","e","h","d","w"])$("f"+k).value=a[k];$("fg").value=a.g.join(", ");$("fi").value="";$("rm").checked=false;$("rmL").hidden=!a.img;rows();scrollTo(0,0);return}
+ if(b.dataset.a==="e"){edit=a.id;armed=null;$("formT").textContent="Tahrirlash: "+a.n;for(const k of ["n","y","r","e","h","d","w","o","s"])$("f"+k).value=a[k];$("fg").value=a.g.join(", ");$("fi").value="";$("rm").checked=false;$("rmL").hidden=!a.img;$("fp").hidden=!a.img;if(a.img)$("fp").src="media/"+a.img;rows();scrollTo(0,0);return}
  if(armed!==a.id){armed=a.id;rows();return}
  armed=null;
  try{await db.doc("anime/"+a.id).delete();drop(a.img);Object.values(a.v).forEach(drop);if(edit===a.id)reset();$("msg").textContent="O‘chirildi."}catch(err){$("msg").textContent="O‘chirib bo‘lmadi. Ruxsatingizni tekshiring.";rows()}
@@ -249,7 +287,7 @@ $("rows").onclick=async e=>{
 $("form").onsubmit=async e=>{
  e.preventDefault();
  const v=k=>$("f"+k).value.trim();
- const item={n:v("n"),g:v("g").split(",").map(x=>x.trim()).filter(Boolean),y:+v("y"),r:+v("r"),e:+v("e"),h:+v("h"),d:v("d"),w:+v("w")};
+ const item={n:v("n"),g:v("g").split(",").map(x=>x.trim()).filter(Boolean),y:+v("y"),r:+v("r"),e:+v("e"),h:+v("h"),d:v("d"),w:+v("w"),o:v("o"),s:v("s")};
  if(!item.n||!item.g.length){$("msg").textContent="Nomi va janrni kiriting.";return}
  $("save").disabled=true;$("msg").textContent="Saqlanmoqda...";
  item.v=A.find(x=>x.id===edit)?.v||{};
@@ -296,7 +334,7 @@ $("vform").onsubmit=async e=>{
  $("vsave").disabled=false;if(!bad.length)$("vf").value="";
  say(`${done} ta qism yuklandi.`+(bad.length?" Xato: "+bad.join(", "):""));
 };
-const clean=(id,x)=>({id,n:String(x.n||""),g:Array.isArray(x.g)?x.g.map(String):[],y:+x.y||0,r:+x.r||0,e:Math.min(2000,Math.max(1,Math.floor(+x.e)||1)),w:+x.w||0,t:x.t&&typeof x.t==="object"?x.t:{},v:Object.fromEntries(Object.entries(x.v||{}).filter(([k,i])=>/^[\w-]+\.[a-z0-9]+$/.test(i))),h:+x.h||0,d:String(x.d||""),img:/^[\w-]+\.[a-z0-9]+$/.test(x.img||"")?x.img:""});
+const clean=(id,x)=>({id,n:String(x.n||""),g:Array.isArray(x.g)?x.g.map(String):[],y:+x.y||0,r:+x.r||0,e:Math.min(2000,Math.max(1,Math.floor(+x.e)||1)),w:+x.w||0,t:x.t&&typeof x.t==="object"?x.t:{},v:Object.fromEntries(Object.entries(x.v||{}).filter(([k,i])=>/^[\w-]+\.[a-z0-9]+$/.test(i))),h:+x.h||0,d:String(x.d||""),o:String(x.o||""),s:String(x.s||""),img:/^[\w-]+\.[a-z0-9]+$/.test(x.img||"")?x.img:""});
 render();
 // GitHub saqlash: token shu brauzerda (localStorage) eslab qolinadi, "Chiqish" o‘chiradi
 let gh=null,queue=Promise.resolve();
