@@ -177,13 +177,15 @@ function open(id){
 let seen={};try{seen=JSON.parse(localStorage.getItem("seen"))||{}}catch(e){}
 function keep(n,p=0,d=0){seen[cur.id]={n,t:Date.now(),p,d};try{localStorage.setItem("seen",JSON.stringify(seen))}catch(e){}extra()}
 function ep(n,mark=true){
- const id=cur.v[n],src=id?"media/"+id:"",P=$("player"),old=P.querySelector("video");
+ const id=cur.v[n],tv=cur.t?.[n],small=tv&&BOT&&tv.s<=20e6,src=id?"media/"+id:small?`${BOT.url}/v/${encodeURIComponent(cur.id)}/${n}`:"",P=$("player"),old=P.querySelector("video");
  if(src){
-  if(old?.getAttribute("src")!==src){const v=document.createElement("video");v.controls=true;v.playsInline=true;v.src=src;const c=cur;let last=0;
+  if(old?.getAttribute("src")!==src){const v=document.createElement("video");v.controls=true;v.playsInline=true;v.src=src;const c=cur;v.onerror=()=>{if(!tv||!BOT)return;const l=document.createElement("a");l.href=`https://t.me/${BOT.name}?start=${c.id}_${n}`;l.target="_blank";l.textContent="▶ Telegramda ko‘rish";P.replaceChildren(l)};let last=0;
    v.onloadedmetadata=()=>{const x=seen[c.id];if(x&&x.n===n&&x.p<v.duration-10)v.currentTime=x.p};
    v.onplay=()=>{if(cur.id===c.id){const x=seen[c.id];keep(n,x?.n===n?x.p:0,x?.n===n?x.d:0)}};
    v.ontimeupdate=()=>{if(cur.id===c.id&&Math.abs(v.currentTime-last)>5){last=v.currentTime;keep(n,v.currentTime,v.duration||0)}};
    v.onended=()=>{if(cur.id===c.id&&n<cur.e&&cur.v[n+1]){ep(n+1);$("player").querySelector("video")?.play().catch(()=>{})}};P.replaceChildren(v)}
+ }else if(tv&&BOT){
+  const l=document.createElement("a");l.href=`https://t.me/${BOT.name}?start=${cur.id}_${n}`;l.target="_blank";l.rel="noopener";l.textContent=`▶ ${n}-qismni Telegramda ko‘rish`;l.style.cssText="background:#229ed9;color:#fff;padding:12px 22px;border-radius:99px;text-decoration:none;font-weight:700";P.replaceChildren(l);
  }else P.textContent=`${cur.n}, ${n}-qism. Video hali joylanmagan.`;
 $("next").hidden=n>=cur.e;$("next").onclick=()=>ep(n+1);
  [...$("eps").children].forEach((b,i)=>b.classList.toggle("on",i===n-1));
@@ -251,6 +253,7 @@ $("form").onsubmit=async e=>{
  if(!item.n||!item.g.length){$("msg").textContent="Nomi va janrni kiriting.";return}
  $("save").disabled=true;$("msg").textContent="Saqlanmoqda...";
  item.v=A.find(x=>x.id===edit)?.v||{};
+ item.t=A.find(x=>x.id===edit)?.t||{};
  const old=A.find(x=>x.id===edit)?.img||"",file=$("fi").files[0];
  item.img=$("rm").checked?"":old;
  let added="";
@@ -288,7 +291,7 @@ $("vform").onsubmit=async e=>{
  }catch(err){drop(added);say("Yuklab bo‘lmadi. Format yoki ruxsatni tekshiring.")}
  $("vsave").disabled=false;
 };
-const clean=(id,x)=>({id,n:String(x.n||""),g:Array.isArray(x.g)?x.g.map(String):[],y:+x.y||0,r:+x.r||0,e:Math.min(2000,Math.max(1,Math.floor(+x.e)||1)),w:+x.w||0,v:Object.fromEntries(Object.entries(x.v||{}).filter(([k,i])=>/^[\w-]+\.[a-z0-9]+$/.test(i))),h:+x.h||0,d:String(x.d||""),img:/^[\w-]+\.[a-z0-9]+$/.test(x.img||"")?x.img:""});
+const clean=(id,x)=>({id,n:String(x.n||""),g:Array.isArray(x.g)?x.g.map(String):[],y:+x.y||0,r:+x.r||0,e:Math.min(2000,Math.max(1,Math.floor(+x.e)||1)),w:+x.w||0,t:x.t&&typeof x.t==="object"?x.t:{},v:Object.fromEntries(Object.entries(x.v||{}).filter(([k,i])=>/^[\w-]+\.[a-z0-9]+$/.test(i))),h:+x.h||0,d:String(x.d||""),img:/^[\w-]+\.[a-z0-9]+$/.test(x.img||"")?x.img:""});
 render();
 // GitHub saqlash: token shu brauzerda (localStorage) eslab qolinadi, "Chiqish" o‘chiradi
 let gh=null,queue=Promise.resolve();
@@ -323,6 +326,7 @@ const ghAssets={
   await api("/contents/media/"+name,{method:"DELETE",body:JSON.stringify({message:"delete: "+name,sha:f.sha})});
  })
 };
+let BOT=null;
 async function load(){
  const f=await api("/contents/anime.json");
  A=JSON.parse(fromB64(f.content)).map(x=>clean(x.id,x));
@@ -344,6 +348,7 @@ $("lform").onsubmit=async e=>{
  catch(err){gh=null;$("lmsg").textContent="Kirib bo‘lmadi: repozitoriy nomi yoki tokenni tekshiring."}
 };
 (async()=>{
+ try{const r=await fetch("bot.json",{cache:"no-store"});if(r.ok){const b=await r.json();if(/^https:\/\/[\w.-]+$/.test(b.url)&&/^\w+$/.test(b.name))BOT=b}}catch(e){}
  try{const r=await fetch("anime.json",{cache:"no-store"});if(r.ok){A=(await r.json()).map(x=>clean(x.id,x));render()}}catch(e){}
  try{const s=JSON.parse(localStorage.getItem("gh"));if(s){$("admBtn").hidden=false;await login(s.repo,s.tok)}}catch(e){gh=null;if(/40[13]/.test(e.message)){localStorage.removeItem("gh")}}
  addEventListener("hashchange",route);if(location.hash==="#admin")route();
