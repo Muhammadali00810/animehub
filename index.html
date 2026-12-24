@@ -98,11 +98,11 @@ header{position:sticky;top:0;z-index:5;background:#08070fe6;backdrop-filter:blur
 </form>
 <p id="msg" role="status"></p>
 <h3 style="margin-top:18px">Qismga video yuklash</h3>
-<p style="color:var(--mut);font-size:13px">MP4 yoki WEBM, 32 MB gacha.</p>
+<p style="color:var(--mut);font-size:13px">MP4 yoki WEBM, har biri 95 MB gacha. Bir nechta faylni birga tanlang: ular nomi bo‘yicha tartiblanib, boshlang‘ich raqamdan sanaladi. Kattaroq videoni Telegram bot orqali yuklang.</p>
 <form id="vform">
 <label class="full">Anime<select id="va" style="font:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px"></select></label>
-<label>Qism raqami<input id="vn" type="number" min="1" value="1" required></label>
-<label>Video fayl<input id="vf" type="file" accept="video/mp4,video/webm" required></label>
+<label>Boshlang‘ich qism raqami<input id="vn" type="number" min="1" value="1" required></label>
+<label>Video fayllar<input id="vf" type="file" accept="video/mp4,video/webm" multiple required></label>
 <button class="primary full" id="vsave">Yuklash</button>
 </form>
 <p id="vmsg" role="status"></p>
@@ -277,19 +277,24 @@ async function shrink(f){
 }
 $("vform").onsubmit=async e=>{
  e.preventDefault();
- const id=$("va").value,n=Math.floor(+$("vn").value),f=$("vf").files[0],say=t=>$("vmsg").textContent=t;
- const a=A.find(x=>x.id===id);
- if(!db||!assets||!a||!f){say("Yuklash hozir mavjud emas.");return}
- if(n<1||n>a.e){say("Qism raqami 1 dan "+a.e+" gacha bo‘lishi kerak.");return}
- if(f.size>32*1024*1024){say("Fayl 32 MB dan katta.");return}
- $("vsave").disabled=true;say("Yuklanmoqda...");let added="";
- try{
-  added=(await assets.upload(f)).id;
-  const now=A.find(x=>x.id===id),old=now.v[n];
-  await db.doc("anime/"+id).update({v:{...now.v,[n]:added}});
-  drop(old);$("vf").value="";say(n+"-qism yuklandi.");
- }catch(err){drop(added);say("Yuklab bo‘lmadi. Format yoki ruxsatni tekshiring.")}
- $("vsave").disabled=false;
+ const id=$("va").value,start=Math.floor(+$("vn").value),say=t=>$("vmsg").textContent=t;
+ const F=[...$("vf").files].sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true}));
+ if(!db||!assets||!A.some(x=>x.id===id)||!F.length){say("Yuklash hozir mavjud emas.");return}
+ if(start<1||start+F.length-1>2000){say("Qism raqami 1 dan 2000 gacha bo‘lishi kerak.");return}
+ $("vsave").disabled=true;const bad=[];let done=0;
+ for(let i=0;i<F.length;i++){
+  const f=F[i],n=start+i;say(`Yuklanmoqda: ${i+1}/${F.length} (${n}-qism). Oynani yopmang.`);
+  if(f.size>95*1024*1024){bad.push(n+"-qism 95 MB dan katta");continue}
+  let added="";
+  try{
+   added=(await assets.upload(f)).id;
+   const now=A.find(x=>x.id===id),old=now.v[n];
+   await db.doc("anime/"+id).update({v:{...now.v,[n]:added},e:Math.max(now.e,n)});
+   drop(old);done++;
+  }catch(err){drop(added);bad.push(n+"-qism yuklanmadi ("+err.message+")")}
+ }
+ $("vsave").disabled=false;if(!bad.length)$("vf").value="";
+ say(`${done} ta qism yuklandi.`+(bad.length?" Xato: "+bad.join(", "):""));
 };
 const clean=(id,x)=>({id,n:String(x.n||""),g:Array.isArray(x.g)?x.g.map(String):[],y:+x.y||0,r:+x.r||0,e:Math.min(2000,Math.max(1,Math.floor(+x.e)||1)),w:+x.w||0,t:x.t&&typeof x.t==="object"?x.t:{},v:Object.fromEntries(Object.entries(x.v||{}).filter(([k,i])=>/^[\w-]+\.[a-z0-9]+$/.test(i))),h:+x.h||0,d:String(x.d||""),img:/^[\w-]+\.[a-z0-9]+$/.test(x.img||"")?x.img:""});
 render();
