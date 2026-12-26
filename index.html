@@ -194,7 +194,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const bg=h=>`linear-gradient(transparent 45%,#05040acc),radial-gradient(circle at 75% 20%,hsl(${h+60} 95% 75%) 0,hsl(${h+60} 95% 60% / .35) 18%,transparent 42%),radial-gradient(ellipse at 15% 75%,hsl(${h-40} 90% 55% / .8),transparent 55%),conic-gradient(from ${h}deg at 60% 55%,hsl(${h} 70% 30%),hsl(${h+50} 75% 14%),hsl(${h-30} 80% 38%),hsl(${h} 70% 30%))`;
 let fav=[];try{fav=JSON.parse(localStorage.getItem("fav"))||[]}catch(e){}
 let genre="Barchasi",onlyFav=false,cur=null,lastY=0;
-const card=a=>`<button class="card" data-id="${esc(a.id)}"><div class="poster" style="background:${esc(cover(a))}"><span class="bdg l">★ ${a.r}</span><span class="bdg r">${a.e} qism</span><span class="tag">${esc(a.g[0]||"")}</span></div><div class="cbody"><strong>${esc(a.n)}</strong><small>${a.o?esc(a.o)+" • ":""}${a.y}</small><div class="cfoot"><span>${esc(a.s)}</span><em>▶ Ko‘rish</em></div></div></button>`;
+const card=a=>`<button class="card" data-id="${esc(a.id)}"><div class="poster" style="background:${esc(cover(a))}">${a.r?`<span class="bdg l">★ ${a.r}</span>`:""}<span class="bdg r">${a.e} qism</span><span class="tag">${esc(a.g[0]||"")}</span></div><div class="cbody"><strong>${esc(a.n)}</strong><small>${a.o?esc(a.o)+" • ":""}${a.y}</small><div class="cfoot"><span>${esc(a.s)}</span><em>▶ Ko‘rish</em></div></div></button>`;
 function list(){
  const q=$("q").value.trim().toLowerCase().replace(/['’`ʻ]/g,"‘"),s=$("sort").value;
  const L=A.filter(a=>(genre==="Barchasi"||a.g.includes(genre))&&(!onlyFav||fav.includes(a.id))&&[a.n,a.o,a.s].join(" ").toLowerCase().replace(/['’`ʻ]/g,"‘").includes(q))
@@ -216,13 +216,13 @@ function keep(n,p=0,d=0){seen[cur.id]={n,t:Date.now(),p,d};try{localStorage.setI
 function ep(n,mark=true){
  const id=cur.v[n],tv=cur.t?.[n],small=tv&&BOT&&tv.s<=20e6,src=id?"media/"+id:small?`${BOT.url}/v/${encodeURIComponent(cur.id)}/${n}`:"",P=$("player"),old=P.querySelector("video");
  if(src){
-  if(old?.getAttribute("src")!==src){const v=document.createElement("video");v.controls=true;v.playsInline=true;v.src=src;const c=cur;v.onerror=()=>{if(!tv||!BOT)return;const l=document.createElement("a");l.href=`https://t.me/${BOT.name}?start=${c.id}_${n}`;l.target="_blank";l.textContent="▶ Telegramda ko‘rish";P.replaceChildren(l)};let last=0;
+  if(old?.getAttribute("src")!==src){const v=document.createElement("video");v.controls=true;v.playsInline=true;v.src=src;const c=cur;v.onerror=()=>{if(!tv||!BOT)return;const l=document.createElement("a");l.href=tgl(c.id,n);l.target="_blank";l.textContent="▶ Telegramda ko‘rish";P.replaceChildren(l)};let last=0;
    v.onloadedmetadata=()=>{const x=seen[c.id];if(x&&x.n===n&&x.p<v.duration-10)v.currentTime=x.p};
    v.onplay=()=>{if(cur.id===c.id){const x=seen[c.id];keep(n,x?.n===n?x.p:0,x?.n===n?x.d:0)}};
    v.ontimeupdate=()=>{if(cur.id===c.id&&Math.abs(v.currentTime-last)>5){last=v.currentTime;keep(n,v.currentTime,v.duration||0)}};
    v.onended=()=>{if(cur.id===c.id&&n<cur.e&&cur.v[n+1]){ep(n+1);$("player").querySelector("video")?.play().catch(()=>{})}};P.replaceChildren(v)}
  }else if(tv&&BOT){
-  const l=document.createElement("a");l.href=`https://t.me/${BOT.name}?start=${cur.id}_${n}`;l.target="_blank";l.rel="noopener";l.textContent=`▶ ${n}-qismni Telegramda ko‘rish`;l.style.cssText="background:#229ed9;color:#fff;padding:12px 22px;border-radius:99px;text-decoration:none;font-weight:700";P.replaceChildren(l);
+  const l=document.createElement("a");l.href=tgl(cur.id,n);l.target="_blank";l.rel="noopener";l.textContent=`▶ ${n}-qismni Telegramda ko‘rish`;l.style.cssText="background:#229ed9;color:#fff;padding:12px 22px;border-radius:99px;text-decoration:none;font-weight:700";P.replaceChildren(l);
  }else P.textContent=`${cur.n}, ${n}-qism. Video hali joylanmagan.`;
 $("next").hidden=n>=cur.e;$("next").onclick=()=>ep(n+1);
  [...$("eps").children].forEach((b,i)=>b.classList.toggle("on",i===n-1));
@@ -370,6 +370,7 @@ const ghAssets={
  })
 };
 let BOT=null;
+const tgl=(id,n)=>`https://t.me/${BOT.name}?start=`+(/^b\d+$/.test(id)?id.slice(1):id+"_"+n);
 async function load(){
  const f=await api("/contents/anime.json");
  A=JSON.parse(fromB64(f.content)).map(x=>clean(x.id,x));
